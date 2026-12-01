@@ -1,9 +1,9 @@
 {
-    "Coffee Link email": "Coffee Link email",
-    "Coffee Link password": "Coffee Link password",
-    "Coffee machine IP address": "Coffee machine IP address",
-    "Enable LAN": "Enable LAN",
+    "Coffee Link email": "Coffee Link 电子邮箱",
+    "Coffee Link password": "Coffee Link 密码",
+    "Coffee machine IP address": "咖啡机 IP 地址",
+    "Enable LAN": "启用局域网",
     "LAN adds local statistics and controls for PrimaDonna Soul machines. Connecting may interrupt the Coffee Link app's local connection.": "通过局域网可读取 PrimaDonna Soul 的本机统计数据并控制机器。连接时可能会中断 Coffee Link 应用的本地连接。",
-    "Polling interval (minutes)": "Polling interval (minutes)",
+    "Polling interval (minutes)": "轮询间隔（分钟）",
     "Read machine status and counters from Coffee Link.": "从 Coffee Link 读取咖啡机状态和计数。"
 }

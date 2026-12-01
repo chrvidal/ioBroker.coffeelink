@@ -73,6 +73,11 @@ was 0 while the LAN statistics reported 35. Prefer `lan.statistics.filters` for
 the filter total. The meaning of the cloud grounds counter has not been verified;
 do not assume that it counts the same events as `lan.statistics.grounds`.
 
+When upgrading, obsolete objects with History, SQL, InfluxDB or other custom
+settings are kept, along with their parent channels. These obsolete states are
+no longer updated. Move the settings to the current states before removing the
+old objects manually. The adapter logs a warning when it keeps an obsolete object.
+
 ### Controls
 
 To press a button, write `true` with `ack: false`. The adapter resets the
@@ -137,32 +142,7 @@ For a missed drink command, add the profile slot, `lan.diagnostics.result` and
 whether the machine had just woken up or reconnected. Keep account details,
 machine serial numbers and LAN keys out of public reports.
 
-## Development
-
-Node.js 22.19 or later is required.
-
-```sh
-npm ci
-npm run lint
-npm run check
-npm run test:package
-npm run test:integration
-```
-
-This adapter runs plain JavaScript and JSON configuration directly; no compilation
-or frontend build is required.
-
-For future releases, add a `### **WORK IN PROGRESS**` changelog section with the
-actual changes, commit them, and use `npm run release patch`. The release tooling updates
-package versions and release notes together. Version tags trigger the test matrix
-and, after it passes, the official ioBroker deploy action. npm Trusted Publishing
-requires a publisher configured for GitHub user `chrvidal`, repository
-`ioBroker.coffeelink`, workflow `test-and-release.yml` (no environment). The first
-npm version must be published interactively before configuring that publisher.
-
-The LAN implementation uses the
-[PrimaDonna Soul protocol notes](https://github.com/Styx85/cremaevolution-ha/blob/main/docs/ecam-lan-protocol.md)
-and [aioecam's statistics references](https://github.com/Styx85/aioecam/blob/60c980f4584ec4085c185977d74f986ea7f08c41/src/aioecam/ecam/statistics.py).
+Developer documentation is available in [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Changelog
 
@@ -172,6 +152,13 @@ Older releases are documented in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).
 Unindent this heading when adding changes for the next release:
     ### **WORK IN PROGRESS**
 -->
+
+### 0.2.8
+
+- Keep obsolete objects with custom settings and retain parent channels while child objects remain.
+- Translate all configuration labels in the ten non-English languages.
+- Move contributor instructions to DEVELOPMENT.md.
+- Update the locked cross-spawn dependency to 7.1.2.
 
 ### 0.2.7
 

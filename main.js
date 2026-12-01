@@ -55,6 +55,7 @@ class CoffeeLink extends utils.Adapter {
         this.controlCommandId = 0;
         this.settingCommandIds = new Map();
         this.migratedDevices = new Set();
+        this.cleanupWarnings = new Set();
         this.removedLegacyLanCounters = false;
         this.lanUpdates = Promise.resolve();
         this.busy = false;
@@ -89,7 +90,7 @@ class CoffeeLink extends utils.Adapter {
         });
         for (const id of ['info.lanListener', 'info.lanLastContact', 'info.lanStatus']) {
             if ((await this.getObjectAsync(id))?.type === 'state') {
-                await this.delObjectAsync(id);
+                await this.removeUnusedObject(id);
             }
         }
         await this.setLanStatus('disabled');
@@ -177,6 +178,30 @@ class CoffeeLink extends utils.Adapter {
         return this.state('info.lan.status', 'LAN session status', 'string', 'text', status);
     }
 
+    async removeUnusedObject(id) {
+        const existing = await this.getObjectAsync(id);
+        if (!existing) {
+            return;
+        }
+        const hasCustomSettings = Object.keys(existing.common?.custom || {}).length > 0;
+        const hasChildren =
+            existing.type !== 'state' &&
+            (
+                await this.getObjectListAsync({
+                    startkey: `${this.namespace}.${id}.`,
+                    endkey: `${this.namespace}.${id}.\u9999`,
+                })
+            ).rows.length > 0;
+        if (hasCustomSettings || hasChildren) {
+            if (!this.cleanupWarnings.has(id)) {
+                this.log.warn(`Keeping obsolete object ${id}: it has custom settings or child objects`);
+                this.cleanupWarnings.add(id);
+            }
+            return;
+        }
+        await this.delObjectAsync(id);
+    }
+
     async migrateDeviceStates(root) {
         if (this.migratedDevices.has(root)) {
             return;
@@ -195,12 +220,12 @@ class CoffeeLink extends utils.Adapter {
                     await this.state(newId, name, type, role, previous.val);
                 }
             }
-            await this.delObjectAsync(oldId);
+            await this.removeUnusedObject(oldId);
         }
         for (const branch of ['counters', 'diagnostics']) {
             const id = `${root}.${branch}`;
             if ((await this.getObjectAsync(id))?.type === 'channel') {
-                await this.delObjectAsync(id);
+                await this.removeUnusedObject(id);
             }
         }
         const obsoleteLanStates = [
@@ -213,13 +238,13 @@ class CoffeeLink extends utils.Adapter {
         for (const path of obsoleteLanStates) {
             const id = `${root}.${path}`;
             if ((await this.getObjectAsync(id))?.type === 'state') {
-                await this.delObjectAsync(id);
+                await this.removeUnusedObject(id);
             }
         }
         for (const path of ['lan.automation', 'lan.control.drinks']) {
             const id = `${root}.${path}`;
             if ((await this.getObjectAsync(id))?.type === 'channel') {
-                await this.delObjectAsync(id);
+                await this.removeUnusedObject(id);
             }
         }
         this.migratedDevices.add(root);
@@ -405,11 +430,11 @@ class CoffeeLink extends utils.Adapter {
         for (const [id] of COUNTERS) {
             const oldId = `${branch}.${id}`;
             if ((await this.getObjectAsync(oldId))?.type === 'state') {
-                await this.delObjectAsync(oldId);
+                await this.removeUnusedObject(oldId);
             }
         }
         if ((await this.getObjectAsync(branch))?.type === 'channel') {
-            await this.delObjectAsync(branch);
+            await this.removeUnusedObject(branch);
         }
         this.removedLegacyLanCounters = true;
     }
@@ -438,7 +463,7 @@ class CoffeeLink extends utils.Adapter {
                 const stateId = `${lan}.${group}.${id}`;
                 if (Object.hasOwn(PROFILE_DRINK_BUTTONS, id) && !profileDrinks?.has(id)) {
                     if ((await this.getObjectAsync(stateId))?.type === 'state') {
-                        await this.delObjectAsync(stateId);
+                        await this.removeUnusedObject(stateId);
                     }
                     continue;
                 }
@@ -478,7 +503,7 @@ class CoffeeLink extends utils.Adapter {
         for (const id of obsolete) {
             const stateId = `${control}.${id}`;
             if ((await this.getObjectAsync(stateId))?.type === 'state') {
-                await this.delObjectAsync(stateId);
+                await this.removeUnusedObject(stateId);
             }
         }
         for (const group of Object.keys(LAN_GROUPS)) {

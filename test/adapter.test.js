@@ -9,6 +9,7 @@ class AdapterStub extends EventEmitter {
     constructor() {
         super();
         this.config = { email: 'synthetic@example.net', password: 'not-a-real-password', pollInterval: 15 };
+        this.namespace = 'coffeelink.0';
         this.objects = new Map();
         this.states = new Map();
         this.log = { warn: () => {}, debug: () => {} };
@@ -23,6 +24,13 @@ class AdapterStub extends EventEmitter {
     }
     async getObjectAsync(id) {
         return this.objects.get(id);
+    }
+    async getObjectListAsync({ startkey, endkey }) {
+        return {
+            rows: [...this.objects]
+                .map(([id, object]) => ({ id: `${this.namespace}.${id}`, doc: object }))
+                .filter(row => row.id >= startkey && row.id <= endkey),
+        };
     }
     async getStateAsync(id) {
         return this.states.get(id);
@@ -173,6 +181,89 @@ test('moves legacy Cloud states and removes obsolete LAN buttons while preservin
     assert.equal(adapter.states.get(`${root}.cloud.counters.coffee`).val, 15);
     assert.equal(adapter.states.get(`${root}.cloud.counters.espresso`).val, 7);
     assert.equal(adapter.states.get(`${root}.lan.counters.coffee`).val, 19);
+});
+
+test('cleanup protects custom settings and parents until retained children are removed', async () => {
+    const adapter = makeAdapter();
+    const warnings = [];
+    adapter.log.warn = message => warnings.push(message);
+    await adapter.channel('old', 'Old');
+    await adapter.state('old.value', 'Old value', 'number', 'value', 123);
+    const custom = { 'history.0': { enabled: true }, 'sql.0': { enabled: false } };
+    adapter.objects.get('old.value').common.custom = custom;
+    for (let attempt = 0; attempt < 2; attempt++) {
+        await adapter.removeUnusedObject('old.value');
+        await adapter.removeUnusedObject('old');
+    }
+    assert.deepEqual(adapter.objects.get('old.value').common.custom, custom);
+    assert.equal(adapter.states.get('old.value').val, 123);
+    assert.ok(adapter.objects.has('old'));
+    assert.equal(warnings.length, 2);
+    adapter.objects.get('old.value').common.custom = {};
+    await adapter.removeUnusedObject('old.value');
+    await adapter.removeUnusedObject('old');
+    assert.equal(adapter.objects.has('old.value'), false);
+    assert.equal(adapter.objects.has('old'), false);
+});
+
+test('cloud migration retains configured legacy counters and their parent channel', async () => {
+    const adapter = makeAdapter();
+    const root = 'machines.synthetic';
+    const legacy = `${root}.counters.coffee`;
+    await adapter.channel(`${root}.counters`, 'Old counters');
+    await adapter.state(legacy, 'Coffee', 'number', 'value', 42);
+    adapter.objects.get(legacy).common.custom = { 'influxdb.0': { enabled: true } };
+    await adapter.migrateDeviceStates(root);
+    assert.equal(adapter.states.get(`${root}.cloud.counters.coffee`).val, 42);
+    assert.equal(adapter.states.get(legacy).val, 42);
+    assert.deepEqual(adapter.objects.get(legacy).common.custom, { 'influxdb.0': { enabled: true } });
+    assert.ok(adapter.objects.has(`${root}.counters`));
+});
+
+test('cleanup leaves parent objects intact when the child lookup fails', async () => {
+    const adapter = makeAdapter();
+    await adapter.channel('old', 'Old');
+    adapter.getObjectListAsync = async () => {
+        throw new Error('simulated object database failure');
+    };
+    await assert.rejects(adapter.removeUnusedObject('old'), /simulated object database failure/);
+    assert.ok(adapter.objects.has('old'));
+});
+
+test('LAN counter migration retains configured states and removes unconfigured siblings', async () => {
+    const adapter = makeAdapter();
+    const root = 'machines.synthetic';
+    const branch = `${root}.lan.counters`;
+    await adapter.channel(branch, 'Old LAN counters');
+    await adapter.state(`${branch}.coffee`, 'Coffee', 'number', 'value', 42);
+    await adapter.state(`${branch}.espresso`, 'Espresso', 'number', 'value', 7);
+    adapter.objects.get(`${branch}.coffee`).common.custom = { 'history.0': { enabled: true } };
+    await adapter.removeLegacyLanCounters(root);
+    assert.ok(adapter.objects.has(branch));
+    assert.equal(adapter.states.get(`${branch}.coffee`).val, 42);
+    assert.equal(adapter.objects.has(`${branch}.espresso`), false);
+});
+
+test('control cleanup retains unavailable and obsolete buttons with custom settings', async () => {
+    const adapter = makeAdapter();
+    const root = 'machines.synthetic';
+    const obsolete = `${root}.lan.control.coffee`;
+    const unavailable = `${root}.lan.control.profiles.profile1.cappuccino`;
+    for (const id of [obsolete, unavailable]) {
+        await adapter.state(id, 'My button', 'boolean', 'button', false);
+        adapter.objects.get(id).common.custom = { 'history.0': { enabled: true } };
+    }
+    const soul = {
+        profileNames: new Map([[1, 'First']]),
+        drinksByProfile: new Map([[1, new Set(['coffee'])]]),
+    };
+    await adapter.setupControls(root, soul);
+    await adapter.setupControls(root, soul);
+    for (const id of [obsolete, unavailable]) {
+        assert.deepEqual(adapter.objects.get(id).common.custom, { 'history.0': { enabled: true } });
+        assert.equal(adapter.objects.get(id).common.name, 'My button');
+    }
+    assert.ok(adapter.objects.has(`${root}.lan.control.profiles.profile1.coffee`));
 });
 
 test('cloud failure marks connection false without writing cloud values', async () => {
