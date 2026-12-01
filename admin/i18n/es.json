@@ -1,9 +1,9 @@
 {
-    "Coffee Link email": "Coffee Link email",
-    "Coffee Link password": "Coffee Link password",
-    "Coffee machine IP address": "Coffee machine IP address",
-    "Enable LAN": "Enable LAN",
+    "Coffee Link email": "Correo electrónico de Coffee Link",
+    "Coffee Link password": "Contraseña de Coffee Link",
+    "Coffee machine IP address": "Dirección IP de la cafetera",
+    "Enable LAN": "Activar LAN",
     "LAN adds local statistics and controls for PrimaDonna Soul machines. Connecting may interrupt the Coffee Link app's local connection.": "La conexión LAN permite consultar estadísticas y controlar las máquinas PrimaDonna Soul en la red local. Al conectar, puede interrumpirse la conexión local de la aplicación Coffee Link.",
-    "Polling interval (minutes)": "Polling interval (minutes)",
+    "Polling interval (minutes)": "Intervalo de consulta (minutos)",
     "Read machine status and counters from Coffee Link.": "Consulta el estado y los contadores de la máquina en Coffee Link."
 }

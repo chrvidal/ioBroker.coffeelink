@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "coffeelink",
-    "version": "0.2.7",
+    "version": "0.2.8",
     "titleLang": {
       "en": "Coffee Link",
       "de": "Coffee Link",
@@ -67,6 +67,19 @@
     ],
     "readme": "https://github.com/chrvidal/ioBroker.coffeelink/blob/main/README.md",
     "news": {
+      "0.2.8": {
+        "en": "Preserve custom settings during cleanup, translate all configuration labels, and move contributor instructions to DEVELOPMENT.md.",
+        "de": "Bewahrt eigene Einstellungen beim Aufräumen, übersetzt alle Konfigurationsfelder und verschiebt Entwicklerhinweise nach DEVELOPMENT.md.",
+        "ru": "Сохраняет пользовательские настройки при очистке, переводит все поля конфигурации и переносит инструкции разработчикам в DEVELOPMENT.md.",
+        "pt": "Preserva configurações personalizadas durante a limpeza, traduz os campos de configuração e move as instruções de desenvolvimento para DEVELOPMENT.md.",
+        "nl": "Behoudt aangepaste instellingen bij het opruimen, vertaalt alle configuratievelden en verplaatst ontwikkelinstructies naar DEVELOPMENT.md.",
+        "fr": "Préserve les réglages personnalisés lors du nettoyage, traduit les champs de configuration et déplace les instructions de développement dans DEVELOPMENT.md.",
+        "it": "Conserva le impostazioni personalizzate durante la pulizia, traduce i campi di configurazione e sposta le istruzioni di sviluppo in DEVELOPMENT.md.",
+        "es": "Conserva los ajustes personalizados durante la limpieza, traduce los campos de configuración y mueve las instrucciones de desarrollo a DEVELOPMENT.md.",
+        "pl": "Zachowuje ustawienia niestandardowe podczas porządkowania, tłumaczy pola konfiguracji i przenosi instrukcje programistyczne do DEVELOPMENT.md.",
+        "uk": "Зберігає власні налаштування під час очищення, перекладає поля конфігурації та переносить інструкції розробникам до DEVELOPMENT.md.",
+        "zh-cn": "清理时保留自定义设置，翻译所有配置标签，并将开发说明移至 DEVELOPMENT.md。"
+      },
       "0.2.7": {
         "en": "Fix the machine object hierarchy and migrate command buttons to write-only while preserving user settings.",
         "de": "Korrigiert die Maschinen-Objektstruktur und stellt Befehlstaster unter Beibehaltung eigener Einstellungen auf nur schreibbar um.",
