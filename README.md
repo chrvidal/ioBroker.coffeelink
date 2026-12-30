@@ -212,6 +212,6 @@ Unindent this heading when adding changes for the next release:
 
 MIT
 
-Copyright (c) 2026 chrvidal <christian_vidal@icloud.com>
+Copyright (c) 2026-2027 chrvidal <christian_vidal@icloud.com>
 
 [License text](LICENSE)
